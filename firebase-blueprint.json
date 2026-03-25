@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System user with role-based access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "employee"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Enterprise employee record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "department": { "type": "string" },
+        "joiningDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["active", "onboarding", "offboarded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "role", "department", "joiningDate"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A task assigned to an employee by the AI system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "assignedAgent": { "type": "string" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "title", "assignedAgent", "status"]
+    },
+    "PipelineRun": {
+      "title": "Pipeline Run",
+      "description": "A single execution of an AI agentic workflow.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "employeeId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "processing", "completed", "failed"] },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "agent": { "type": "string" },
+              "action": { "type": "string" },
+              "result": { "type": "string" },
+              "status": { "type": "string" },
+              "timestamp": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "emailSent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "status"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Detailed logs of agent actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "pipelineId": { "type": "string" },
+        "agent": { "type": "string" },
+        "message": { "type": "string" },
+        "level": { "type": "string", "enum": ["info", "warning", "error", "success"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pipelineId", "agent", "message", "level", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "Collection of system users."
+    },
+    "/employees/{employeeId}": {
+      "schema": "Employee",
+      "description": "Collection of enterprise employees."
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Collection of all assigned tasks."
+    },
+    "/pipeline_runs/{pipelineId}": {
+      "schema": "PipelineRun",
+      "description": "Collection of all pipeline executions."
+    },
+    "/audit_logs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Collection of all agent audit logs."
+    }
+  }
+}
